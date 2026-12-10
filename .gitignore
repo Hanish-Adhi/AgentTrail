@@ -1,0 +1,9 @@
+.agent_trail/
+__pycache__/
+*.pyc
+*.db
+*.db-wal
+*.db-shm
+.pytest_cache/
+*.egg-info/
+report.json

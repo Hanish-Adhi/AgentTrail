@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Trail — prototype</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='9' width='16' height='14' rx='7' fill='none' stroke='%232e5e8a' stroke-width='4'/%3E%3Crect x='13' y='9' width='16' height='14' rx='7' fill='none' stroke='%23b0202d' stroke-width='4'/%3E%3C/svg%3E">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="10" width="17" height="14" rx="7" fill="none" stroke="#2e5e8a" stroke-width="3.5"/><rect x="14" y="10" width="17" height="14" rx="7" fill="none" stroke="#b0202d" stroke-width="3.5"/></svg>
+      <div>Agent Trail<small>Every agent action, checked and on the record</small></div>
+    </div>
+    <div class="policy-pill" id="policy-pill"></div>
+  </header>
+
+  <main class="view on" id="view-trail">
+    <aside class="rail" aria-label="Scenarios and sessions">
+      <section>
+        <h2>Run a scenario</h2>
+        <div id="scenarios"></div>
+      </section>
+      <section>
+        <h2>Sessions</h2>
+        <ul class="sessions" id="sessions"><li class="empty">No sessions yet.</li></ul>
+      </section>
+    </aside>
+
+    <div class="trail-wrap" id="trail" aria-live="polite">
+      <div class="session-head"><h1>No session selected</h1><p>Run a scenario on the left to watch an agent work.</p></div>
+    </div>
+
+    <aside class="rail right" aria-label="Approvals and integrity">
+      <section>
+        <h2>Waiting for you <span class="count" id="pending-count" hidden></span></h2>
+        <div id="approvals"><p class="empty">Nothing waiting. Actions held for a human appear here.</p></div>
+      </section>
+      <section>
+        <h2>Trail integrity</h2>
+        <div id="seal"></div>
+        <div class="actions">
+          <button class="btn ghost small" id="verify-btn">Verify now</button>
+          <button class="btn danger small" id="tamper-edit">Edit a past record</button>
+        </div>
+        <ul class="issues" id="issues"></ul>
+      </section>
+      <section>
+        <h2>So far</h2>
+        <div id="counts" class="counts"></div>
+        <div class="actions"><button class="btn ghost small" id="reset-btn">Reset demo</button></div>
+      </section>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

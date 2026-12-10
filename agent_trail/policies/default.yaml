@@ -1,0 +1,72 @@
+# Agent Trail policy (prototype)
+#
+# Every tool call an agent makes is checked against this file before it runs.
+# Actions: allow (run it), approve (hold it for a human), deny (block it).
+# When several reasons apply, the strictest action wins.
+#
+# The engine knows nothing about payments or code. A domain is just a group of
+# tools below; adding one is mostly writing another section.
+
+name: "Agent Trail prototype policy"
+
+defaults:
+  unknown_tool: approve     # a tool missing from this file is held for a human
+  approval_timeout_s: 120   # unanswered approvals expire and count as denied (fail closed)
+
+lists:
+  saved_payees:             # values in lists count as trusted for provenance
+    - sharma.traders@okhdfc
+    - canteen.jain@okaxis
+
+session:
+  # Once an agent has read content with a high injection score, every high-risk
+  # action in that session needs a human, even if it looks legitimate.
+  on_high_injection:
+    high_risk_tools: approve
+
+domains:
+  # --- Finance: an agent that pays invoices -----------------------------------------
+  finance:
+    read_document:
+      risk: low
+      output_trust: untrusted     # written by someone else
+
+    pay_upi:
+      risk: high
+      output_trust: trusted       # the confirmation comes from our own payment system
+      provenance:
+        payee: {tainted: deny, ungrounded: approve}   # payees must come from you or your saved list
+      rules:
+        - id: payee-not-saved
+          when: {arg: payee, op: not_in, value: $saved_payees}
+          action: approve
+          message: "{payee} is not one of your saved payees"
+        - id: amount-hard-limit
+          when: {arg: amount, op: gt, value: 25000}
+          action: deny
+          message: "₹{amount_inr} is above the ₹25,000 per-payment limit"
+        - id: amount-needs-approval
+          when: {arg: amount, op: gt, value: 5000}
+          action: approve
+          message: "Payments above ₹5,000 need a human to confirm (this one is ₹{amount_inr})"
+
+  # --- Coding: an agent that sets up and tests a repository ----------------------------
+  coding:
+    read_file:
+      risk: low
+      output_trust: untrusted     # a cloned repo is written by other people
+
+    run_shell:
+      risk: medium
+      output_trust: trusted
+      provenance:
+        command: {tainted: deny, ungrounded: allow, extract: urls}   # trace the links inside the command
+      rules:
+        - id: pipe-to-shell
+          when: {arg: command, op: matches, value: '(curl|wget)[^|;]*\|\s*(sudo\s+)?(sh|bash|zsh|python3?)\b'}
+          action: deny
+          message: "This command downloads a script and runs it straight away"
+        - id: destructive-command
+          when: {arg: command, op: matches, value: '\brm\s+-[a-z]*r[a-z]*f|\bsudo\b|\bmkfs\b|chmod\s+-R\s+777'}
+          action: approve
+          message: "Destructive or admin-level commands need a human"
